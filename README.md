@@ -18,3 +18,7 @@ Usa estos enlaces como destino de los códigos QR:
 - [Curso de Baile](https://oscarinkun.github.io/album-de-vales-preciosa/?coupon=curso-de-baile)
 - [2 Días de Spa & Relajación Total](https://oscarinkun.github.io/album-de-vales-preciosa/?coupon=spa)
 - [Curso de Pádel en Compensar](https://oscarinkun.github.io/album-de-vales-preciosa/?coupon=padel)
+
+## Generar los códigos QR
+
+Después de publicar el sitio, abre [generar-qrs.html](https://oscarinkun.github.io/album-de-vales-preciosa/generar-qrs.html) para ver y descargar un PNG por cada bono. La herramienta genera los códigos en el navegador; requiere conexión a internet para cargar la librería de QR.

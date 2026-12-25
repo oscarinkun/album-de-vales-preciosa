@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generar QR de los bonos</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 32px 20px;
+            background: #f7f4ed;
+            color: #29251f;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #775b2d;
+        }
+
+        .back-link {
+            color: #775b2d;
+        }
+
+        #qr-status {
+            min-height: 1.5em;
+            text-align: center;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .qr-card {
+            padding: 20px;
+            border: 1px solid #e5dccb;
+            border-radius: 16px;
+            background: #fff;
+            text-align: center;
+        }
+
+        .qr-card h2 {
+            min-height: 2.5em;
+            margin: 0 0 14px;
+            font-size: 18px;
+        }
+
+        .qr-card canvas,
+        .qr-card img {
+            display: block;
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            margin: 0 auto 12px;
+            image-rendering: pixelated;
+        }
+
+        .qr-url {
+            display: block;
+            min-height: 3em;
+            margin-bottom: 14px;
+            color: #645a4b;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .download-button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #775b2d;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .download-button:disabled {
+            background: #aaa;
+            cursor: wait;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Generar códigos QR</h1>
+            <p>Descarga un PNG por bono e imprímelo en la tarjeta correspondiente.</p>
+            <a class="back-link" href="https://oscarinkun.github.io/album-de-vales-preciosa/">Volver al álbum</a>
+        </header>
+
+        <p id="qr-status" role="status" aria-live="polite">Preparando los códigos QR…</p>
+        <section id="qr-grid" class="qr-grid" aria-label="Códigos QR de los bonos"></section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        const PUBLIC_SITE_URL = "https://oscarinkun.github.io/album-de-vales-preciosa/";
+        const coupons = [
+            { slug: "escapada-de-ensueno", title: "Escapada de Ensueño" },
+            { slug: "ruta-puebliando", title: "Ruta Puebliando" },
+            { slug: "dia-de-pintura", title: "Día de Pintura" },
+            { slug: "parque-de-diversiones", title: "Parque de Diversiones" },
+            { slug: "cita-romantica-deluxe", title: "Cita Romántica Deluxe" },
+            { slug: "camping-con-perritos", title: "Camping con Perritos" },
+            { slug: "camping-en-pareja", title: "Camping en Pareja" },
+            { slug: "dia-de-gym-en-pareja", title: "Día de Gym en Pareja" },
+            { slug: "curso-de-baile", title: "Curso de Baile" },
+            { slug: "spa", title: "2 Días de Spa & Relajación Total" },
+            { slug: "padel", title: "Curso de Pádel en Compensar" }
+        ];
+
+        const grid = document.getElementById("qr-grid");
+        const status = document.getElementById("qr-status");
+        let generatedCount = 0;
+
+        coupons.forEach(coupon => {
+            const url = new URL(PUBLIC_SITE_URL);
+            url.searchParams.set("coupon", coupon.slug);
+
+            const card = document.createElement("article");
+            card.className = "qr-card";
+
+            const title = document.createElement("h2");
+            title.textContent = coupon.title;
+
+            const qrImage = document.createElement("div");
+            qrImage.setAttribute("role", "img");
+            qrImage.setAttribute("aria-label", `Código QR para ${coupon.title}`);
+
+            const link = document.createElement("a");
+            link.className = "qr-url";
+            link.href = url.href;
+            link.textContent = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            const button = document.createElement("button");
+            button.className = "download-button";
+            button.textContent = "Descargar PNG";
+            button.disabled = true;
+            button.addEventListener("click", () => {
+                const canvas = qrImage.querySelector("canvas");
+                if (!canvas) {
+                    status.textContent = `No se pudo preparar el PNG de ${coupon.title}.`;
+                    return;
+                }
+
+                const downloadLink = document.createElement("a");
+                downloadLink.href = canvas.toDataURL("image/png");
+                downloadLink.download = `qr-${coupon.slug}.png`;
+                downloadLink.click();
+            });
+
+            card.append(title, qrImage, link, button);
+            grid.appendChild(card);
+
+            if (!window.QRCode) {
+                status.textContent = "No se pudo cargar el generador de QR. Verifica tu conexión a internet y recarga la página.";
+                return;
+            }
+
+            try {
+                new window.QRCode(qrImage, {
+                    text: url.href,
+                    width: 512,
+                    height: 512,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: window.QRCode.CorrectLevel.H
+                });
+                button.disabled = false;
+                generatedCount += 1;
+                status.textContent = `${generatedCount} de ${coupons.length} códigos QR listos para descargar.`;
+            } catch (error) {
+                status.textContent = `No se pudo generar el QR de ${coupon.title}.`;
+                console.error(`Error al generar el QR de ${coupon.title}:`, error);
+            }
+        });
+    </script>
+</body>
+</html>
