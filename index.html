@@ -57,20 +57,22 @@
     <script>
         const MAX_USES = 3;
         const coupons = [
-            { id: 1, title: "Escapada de Ensueño", desc: "Fin de semana + 2 días al destino que tú elijas.", img: "images/escapada-de-ensueno.png" },
-            { id: 2, title: "Ruta Puebliando", desc: "Viaje en bicicleta a un pueblo cercano. Aire puro.", img: "https://images.unsplash.com/photo-1470246973918-29a93221c455?q=80&w=800" },
-            { id: 3, title: "Día de Pintura", desc: "Vino, lienzos y una tarde creando arte.", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800" },
-            { id: 4, title: "Parque de Diversiones", desc: "Un día entero para gritar en las montañas rusas.", img: "https://images.unsplash.com/photo-1502675135487-e971002a6adb?q=80&w=800" },
-            { id: 5, title: "Cita Romántica Deluxe", desc: "Cena espectacular y una noche inolvidable.", img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=800" },
-            { id: 6, title: "Día de Spa Real", desc: "Masajes y desconexión total. Te lo mereces.", img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800" },
-            { id: 7, title: "Camping con Perritos", desc: "Fogata y estrellas con los peludos.", img: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?q=80&w=800" },
-            { id: 8, title: "Camping en Pareja", desc: "Fin de semana solo nosotros bajo las estrellas.", img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=800" },
-            { id: 9, title: "Día de Gym en Pareja", desc: "Entrenamiento intenso y premio al terminar.", img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800" },
-            { id: 10, title: "Curso de Baile", desc: "Aprender salsa o bachata. Risas aseguradas.", img: "https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?q=80&w=800" }
+            { id: 1, slug: "escapada-de-ensueno", title: "Escapada de Ensueño", desc: "Fin de semana + 2 días al destino que tú elijas.", img: "images/escapada-de-ensueno.png" },
+            { id: 2, slug: "ruta-puebliando", title: "Ruta Puebliando", desc: "Viaje en bicicleta a un pueblo cercano. Aire puro.", img: "https://images.unsplash.com/photo-1470246973918-29a93221c455?q=80&w=800" },
+            { id: 3, slug: "dia-de-pintura", title: "Día de Pintura", desc: "Vino, lienzos y una tarde creando arte.", img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800" },
+            { id: 4, slug: "parque-de-diversiones", title: "Parque de Diversiones", desc: "Un día entero para gritar en las montañas rusas.", img: "https://images.unsplash.com/photo-1502675135487-e971002a6adb?q=80&w=800" },
+            { id: 5, slug: "cita-romantica-deluxe", title: "Cita Romántica Deluxe", desc: "Cena espectacular y una noche inolvidable.", img: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=800" },
+            { id: 7, slug: "camping-con-perritos", title: "Camping con Perritos", desc: "Fogata y estrellas con los peludos.", img: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?q=80&w=800" },
+            { id: 8, slug: "camping-en-pareja", title: "Camping en Pareja", desc: "Fin de semana solo nosotros bajo las estrellas.", img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?q=80&w=800" },
+            { id: 9, slug: "dia-de-gym-en-pareja", title: "Día de Gym en Pareja", desc: "Entrenamiento intenso y premio al terminar.", img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800" },
+            { id: 10, slug: "curso-de-baile", title: "Curso de Baile", desc: "Aprender salsa o bachata. Risas aseguradas.", img: "https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?q=80&w=800" },
+            { id: 11, slug: "spa", title: "2 Días de Spa & Relajación Total", desc: "Un fin de semana de descanso para los dos en Zaitania Spa · Grand Hyatt Bogotá.", img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800" },
+            { id: 12, slug: "padel", title: "Curso de Pádel en Compensar", desc: "8 sesiones de 1 hora para aprender, divertirse y disfrutar juntos en la cancha.", img: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?q=80&w=800" }
         ];
 
         let state = JSON.parse(localStorage.getItem('vales_2024')) || {};
         let currentCouponId = null;
+        const selectedCouponSlug = new URLSearchParams(window.location.search).get('coupon');
 
         function render() {
             const grid = document.getElementById('coupons-grid');
@@ -79,8 +81,10 @@
             coupons.forEach(c => {
                 const uses = state[c.id] || 0;
                 const isFull = uses >= MAX_USES;
+                const isSelected = c.slug === selectedCouponSlug;
                 const card = document.createElement('div');
-                card.className = `coupon-card group bg-[#0a0a0a] rounded-[2.5rem] border border-white/5 overflow-hidden flex flex-col hover:border-amber-500/40`;
+                card.id = `coupon-${c.slug}`;
+                card.className = `coupon-card group bg-[#0a0a0a] rounded-[2.5rem] border ${isSelected ? 'border-amber-400 ring-2 ring-amber-500/60 shadow-[0_0_40px_rgba(245,158,11,0.2)]' : 'border-white/5 hover:border-amber-500/40'} overflow-hidden flex flex-col`;
                 
                 card.innerHTML = `
                     <div class="h-48 relative overflow-hidden">
@@ -98,7 +102,7 @@
                                 </button>
                                 ${uses > 0 ? `<button onclick="undo(${c.id})" class="px-5 bg-white/5 rounded-2xl text-neutral-600 border border-white/5">↺</button>` : ''}
                             </div>
-                            ${uses > 0 ? `<button onclick="agendar(${c.id})" id="cal-${c.id}" class="w-full py-3.5 bg-amber-500/5 text-amber-500 border border-amber-500/20 rounded-2xl text-[9px] font-bold uppercase tracking-widest">Agendar Cita</button>` : ''}
+                            ${uses > 0 || isSelected ? `<button onclick="agendar(${c.id})" id="cal-${c.id}" class="w-full py-3.5 bg-amber-500/5 text-amber-500 border border-amber-500/20 rounded-2xl text-[9px] font-bold uppercase tracking-widest">Agendar Cita</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -155,6 +159,12 @@
         };
 
         render();
+        if (selectedCouponSlug) {
+            const selectedCard = document.getElementById(`coupon-${selectedCouponSlug}`);
+            if (selectedCard) {
+                requestAnimationFrame(() => selectedCard.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+            }
+        }
     </script>
 </body>
 </html>
